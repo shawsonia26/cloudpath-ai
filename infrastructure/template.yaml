@@ -1,0 +1,122 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Description: >
+  CloudPath AI MVP infrastructure.
+  This stack will provision the backend resources for the
+  CloudPath AI AWS learning assistant.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: cloudpath-ai
+    Description: Name used to identify CloudPath AI resources.
+
+  DemoApiToken:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Private token required before API requests can invoke Bedrock.
+
+Resources:
+  CloudPathLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: cloudpath-ai-lambda-role
+
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+            Action:
+              - sts:AssumeRole
+
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+      Policies:
+        - PolicyName: CloudPathBedrockInvokePolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource:
+                  - arn:aws:bedrock:*::foundation-model/*
+                  - arn:aws:bedrock:*:*:inference-profile/*
+
+  CloudPathFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: cloudpath-ai-function
+      Runtime: python3.14
+      Handler: app.lambda_handler
+      Role: !GetAtt CloudPathLambdaRole.Arn
+      Timeout: 30
+      MemorySize: 128
+      Code: ../lambda
+
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: us.amazon.nova-2-lite-v1:0
+          DEMO_API_TOKEN: !Ref DemoApiToken
+
+  CloudPathHttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${ProjectName}-http-api'
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins:
+          - http://127.0.0.1:8000
+        AllowMethods:
+          - POST
+        AllowHeaders:
+          - content-type
+          - x-cloudpath-token
+
+  CloudPathAskIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref CloudPathHttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt CloudPathFunction.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 30000
+
+  CloudPathAskRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref CloudPathHttpApi
+      RouteKey: POST /ask
+      AuthorizationType: NONE
+      Target: !Sub 'integrations/${CloudPathAskIntegration}'
+
+  CloudPathAskPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref CloudPathFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${CloudPathHttpApi}/$default/POST/ask'
+
+  CloudPathDefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn:
+      - CloudPathAskRoute
+      - CloudPathAskPermission
+    Properties:
+      ApiId: !Ref CloudPathHttpApi
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 2
+        ThrottlingRateLimit: 1
+
+Outputs:
+  CloudPathAskUrl:
+      Description: Public HTTPS endpoint for POST /ask. Lambda checks the demo token.
+      Value: !Sub '${CloudPathHttpApi.ApiEndpoint}/ask'

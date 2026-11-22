@@ -1,0 +1,32 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Local logs
+*.log
+
+# Local editor settings
+.vscode/
+
+# Build and generated artifacts
+infrastructure/packaged-template.yaml
+
+CloudPath_AI_Study_Guide_October_4_2026.pdf
+
+
+# Private learning and networking documents
+CloudPath_AI_Study_Guide_October_4_2026.pdf
+docs/AWS-Service-Feedback.md
