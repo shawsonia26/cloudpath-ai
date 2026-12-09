@@ -6,7 +6,7 @@ CloudPath AI is a serverless generative AI application designed to help learners
 
 The application combines AWS cloud infrastructure with Amazon Bedrock to provide AI-generated explanations. It also introduces a structured approach to architectural decision-making called **HAS → NEEDS → DECIDER → SERVICE**.
 
-**Project status:** MVP deployed and successfully tested in production.
+**Project status:** MVP successfully deployed and tested in a live AWS environment as an independent portfolio project.
 
 **Live application:** https://cloudpathai.lovable.app/
 
@@ -91,7 +91,7 @@ This framework supports structured technical reasoning rather than memorizing is
 CloudPath AI includes multiple protections:
 
 - Private demo access code validated on the server.
-- AWS API token stored in server-side environment secrets.
+- Application-specific demo API token stored in server-side environment secrets.
 - Lambda-side token validation before invoking Amazon Bedrock.
 - Least-privilege IAM permissions.
 - HTTPS communication.
@@ -197,9 +197,12 @@ Potential enhancements include:
 
 **Sonia Shaw**
 
-AWS Certified Solutions Architect – Associate
-AWS Certified Cloud Practitioner
-Bachelor of Technology — Computer Systems
+- Bachelor of Technology in Computer Systems — Magna Cum Laude
+- AWS Certified Solutions Architect – Associate
+- AWS Certified Cloud Practitioner
+- Certified ScrumMaster (CSM)
+
+LinkedIn: https://www.linkedin.com/in/sonia-shaw-tech/
 
 Portfolio: https://soniashaw.com
 
