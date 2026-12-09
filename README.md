@@ -17,7 +17,7 @@ The application combines AWS cloud infrastructure with Amazon Bedrock to provide
 - Build a practical generative AI application using AWS services.
 - Gain hands-on experience with serverless architecture.
 - Deploy cloud infrastructure using Infrastructure as Code (IaC).
-- Apply IAM least-privilege and API protection principles.
+- Apply IAM access control and API protection principles.
 - Implement basic cost-conscious controls.
 - Practice troubleshooting across development and production environments.
 
@@ -43,7 +43,7 @@ The generated response travels back through the same application components to t
 | AWS Lambda | Serverless backend processing |
 | Amazon Bedrock | Generative AI inference |
 | Amazon Nova 2 Lite | Foundation model |
-| AWS IAM | Least-privilege permissions |
+| AWS IAM | Lambda execution role and Bedrock access permissions |
 | AWS CloudFormation | Infrastructure provisioning |
 | Amazon CloudWatch | Lambda logging and monitoring |
 | Amazon S3 | Deployment artifact storage |
@@ -93,7 +93,7 @@ CloudPath AI includes multiple protections:
 - Private demo access code validated on the server.
 - Application-specific demo API token stored in server-side environment secrets.
 - Lambda-side token validation before invoking Amazon Bedrock.
-- Least-privilege IAM permissions.
+- IAM execution role with restricted service actions and further model-level permission restrictions planned.
 - HTTPS communication.
 - Input validation and request rate limiting.
 - Restricted redirect handling to prevent unexpected forwarding of sensitive headers.
