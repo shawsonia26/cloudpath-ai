@@ -159,8 +159,9 @@ Testing included:
 - Production end-to-end testing.
 - Automated application tests.
 
-**Latest reported application test result:** 14 passing tests across two consecutive runs. An earlier run had unexplained failures, so further repeatability testing remains useful.
+**Latest reported frontend application test result (December 9, 2026):** 21 of 21 automated tests passed across three test files, according to Lovable's technical assessment.
 
+Test coverage includes input validation, demo access protection, rate limiting, request timeouts, redirect protection, credential exposure safeguards, Markdown rendering, and Preview Mode isolation.
 
 ### Successful Live AWS Response
 
